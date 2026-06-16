@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tyre Wear Calculator</title>
+  <style>
+    :root {
+      --bg:           #080c14;
+      --surface:      #0f1521;
+      --surface-2:    #151d30;
+      --border:       #1f2a42;
+      --border-hi:    #2a3857;
+      --text:         #dde3f0;
+      --text-sub:     #8896b0;
+      --text-dim:     #3d4f70;
+      --accent:       #4a7cf7;
+      --green:        #22c55e;
+      --green-border: #166534;
+      --amber:        #f59e0b;
+      --amber-border: #92400e;
+      --red:          #ef4444;
+      --red-border:   #991b1b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 36px 16px 56px;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .eyebrow {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.3px;
+    }
+
+    header p {
+      margin-top: 6px;
+      font-size: 0.83rem;
+      color: var(--text-sub);
+    }
+
+    /* ── Shared card shell ── */
+    .card {
+      max-width: 560px;
+      margin: 0 auto 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .card-header {
+      padding: 16px 22px 0;
+    }
+
+    .card-body {
+      padding: 16px 22px 20px;
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--text-sub);
+    }
+
+    /* ── Mileage card ── */
+    .mileage-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .mileage-input {
+      width: 140px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-hi);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      text-align: center;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -moz-appearance: textfield;
+    }
+    .mileage-input::-webkit-inner-spin-button,
+    .mileage-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+    .mileage-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(74,124,247,0.14);
+    }
+
+    .mileage-unit {
+      font-size: 0.83rem;
+      color: var(--text-sub);
+    }
+
+    .mileage-note {
+      margin-top: 12px;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    /* ── Tyre grid ── */
+    .car-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      max-width: 560px;
+      margin: 0 auto 20px;
+    }
+
+    .tyre-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px 20px;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    .tyre-card.status-green {
+      border-color: var(--green-border);
+      background: linear-gradient(150deg, var(--surface) 55%, rgba(22,163,74,0.07));
+    }
+    .tyre-card.status-amber {
+      border-color: var(--amber-border);
+      background: linear-gradient(150deg, var(--surface) 55%, rgba(217,119,6,0.07));
+    }
+    .tyre-card.status-red {
+      border-color: var(--red-border);
+      background: linear-gradient(150deg, var(--surface) 55%, rgba(185,28,28,0.07));
+    }
+
+    .tyre-position {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+    }
+
+    .mm-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .mm-input {
+      width: 74px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-hi);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 1.6rem;
+      font-weight: 700;
+      padding: 8px 8px;
+      text-align: center;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -moz-appearance: textfield;
+    }
+    .mm-input::-webkit-inner-spin-button,
+    .mm-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+    .mm-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(74,124,247,0.12);
+    }
+
+    .mm-unit {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+    }
+
+    .worn-pct {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+      min-height: 1.1em;
+    }
+
+    /* Gauge */
+    .gauge-wrap {
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .gauge-track {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 99px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .gauge-fill {
+      height: 100%;
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.45s cubic-bezier(.4,0,.2,1), background 0.4s;
+    }
+
+    .gauge-fill.green { background: linear-gradient(90deg, #15803d, #22c55e); }
+    .gauge-fill.amber { background: linear-gradient(90deg, #b45309, #f59e0b); }
+    .gauge-fill.red   { background: linear-gradient(90deg, #b91c1c, #ef4444); }
+
+    /* 3mm marker sits on top of the track via gauge-wrap */
+    .gauge-marker {
+      position: absolute;
+      /* 3mm is at (8-3)/6.4 = 78.125% worn → marker at 78.125% from left */
+      left: 78.125%;
+      top: -3px;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 14px;
+      background: var(--border-hi);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .gauge-marker-label {
+      position: absolute;
+      left: 78.125%;
+      top: 13px;
+      transform: translateX(-50%);
+      font-size: 0.58rem;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    /* Badge */
+    .status-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 99px;
+      border: 1px solid transparent;
+    }
+
+    .badge-empty    { background: var(--surface-2); color: var(--text-dim); border-color: var(--border); }
+    .badge-good     { background: rgba(34,197,94,0.1);  color: #4ade80; border-color: rgba(34,197,94,0.2); }
+    .badge-advisory { background: rgba(245,158,11,0.1); color: #fbbf24; border-color: rgba(245,158,11,0.2); }
+    .badge-replace  { background: rgba(239,68,68,0.1);  color: #f87171; border-color: rgba(239,68,68,0.2); }
+
+    /* ── Vehicle summary ── */
+    .summary-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .sum-pill {
+      flex: 1;
+      min-width: 88px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-green { background: var(--green); }
+    .dot-amber { background: var(--amber); }
+    .dot-red   { background: var(--red);   }
+
+    .pill-label { font-size: 0.78rem; color: var(--text-sub); }
+    .pill-count { font-size: 1rem; font-weight: 700; color: #fff; margin-right: 3px; }
+
+    /* ── Forecast table ── */
+    .forecast-card {
+      max-width: 560px;
+      margin: 0 auto 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .forecast-card-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.forecast-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .forecast-table thead th {
+      padding: 10px 16px;
+      text-align: left;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .forecast-table thead th:not(:first-child) { text-align: center; }
+
+    .forecast-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .forecast-table tbody tr:last-child { border-bottom: none; }
+    .forecast-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+    .forecast-table td {
+      padding: 14px 16px;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      vertical-align: middle;
+    }
+
+    .forecast-table td:not(:first-child) { text-align: center; }
+
+    .tyre-name {
+      font-weight: 600;
+      color: var(--text);
+      font-size: 0.8rem;
+    }
+
+    .fval { font-weight: 600; }
+    .fval.good     { color: #4ade80; }
+    .fval.warning  { color: #fbbf24; }
+    .fval.danger   { color: #f87171; }
+    .fval.exceeded { color: #f87171; font-style: italic; }
+
+    .forecast-empty {
+      padding: 28px 22px;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    /* ── Legend ── */
+    .legend {
+      max-width: 560px;
+      margin: 0 auto 0;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--text-sub);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 5px 13px;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Reset ── */
+    .reset-btn {
+      display: block;
+      margin: 24px auto 0;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      border-radius: 10px;
+      padding: 9px 32px;
+      font-size: 0.78rem;
+      font-family: inherit;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .reset-btn:hover {
+      background: var(--surface);
+      border-color: var(--border-hi);
+      color: var(--text);
+    }
+
+    @media (max-width: 380px) {
+      .mm-input { width: 62px; font-size: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="eyebrow">Workshop Tool</div>
+    <h1>Tyre Wear Calculator</h1>
+    <p>Enter tread depth in mm for each tyre position</p>
+  </header>
+
+  <!-- Annual mileage -->
+  <div class="card">
+    <div class="card-body">
+      <div class="section-label">Annual Mileage</div>
+      <div class="mileage-row">
+        <input class="mileage-input" type="number" id="annualMileage"
+               min="0" max="200000" step="500" placeholder="e.g. 12000"
+               oninput="updateForecast()" />
+        <span class="mileage-unit">miles / year</span>
+      </div>
+      <p class="mileage-note">
+        Estimates use a wear rate of 1 mm per 3,703 miles. Actual wear varies by vehicle type, load, and driving conditions.
+      </p>
+    </div>
+  </div>
+
+  <!-- Tyre cards -->
+  <div class="car-grid">
+
+    <div class="tyre-card" id="card-fl">
+      <div class="tyre-position">Front Left</div>
+      <div class="mm-row">
+        <input class="mm-input" type="number" id="fl" min="0" max="12" step="0.1" placeholder="–" oninput="update('fl')" />
+        <span class="mm-unit">mm</span>
+      </div>
+      <div class="worn-pct" id="wpct-fl"></div>
+      <div class="gauge-wrap">
+        <div class="gauge-track"><div class="gauge-fill" id="gauge-fl"></div></div>
+        <div class="gauge-marker"></div>
+        <div class="gauge-marker-label">3 mm</div>
+      </div>
+      <span class="status-badge badge-empty" id="badge-fl">—</span>
+    </div>
+
+    <div class="tyre-card" id="card-fr">
+      <div class="tyre-position">Front Right</div>
+      <div class="mm-row">
+        <input class="mm-input" type="number" id="fr" min="0" max="12" step="0.1" placeholder="–" oninput="update('fr')" />
+        <span class="mm-unit">mm</span>
+      </div>
+      <div class="worn-pct" id="wpct-fr"></div>
+      <div class="gauge-wrap">
+        <div class="gauge-track"><div class="gauge-fill" id="gauge-fr"></div></div>
+        <div class="gauge-marker"></div>
+        <div class="gauge-marker-label">3 mm</div>
+      </div>
+      <span class="status-badge badge-empty" id="badge-fr">—</span>
+    </div>
+
+    <div class="tyre-card" id="card-rl">
+      <div class="tyre-position">Rear Left</div>
+      <div class="mm-row">
+        <input class="mm-input" type="number" id="rl" min="0" max="12" step="0.1" placeholder="–" oninput="update('rl')" />
+        <span class="mm-unit">mm</span>
+      </div>
+      <div class="worn-pct" id="wpct-rl"></div>
+      <div class="gauge-wrap">
+        <div class="gauge-track"><div class="gauge-fill" id="gauge-rl"></div></div>
+        <div class="gauge-marker"></div>
+        <div class="gauge-marker-label">3 mm</div>
+      </div>
+      <span class="status-badge badge-empty" id="badge-rl">—</span>
+    </div>
+
+    <div class="tyre-card" id="card-rr">
+      <div class="tyre-position">Rear Right</div>
+      <div class="mm-row">
+        <input class="mm-input" type="number" id="rr" min="0" max="12" step="0.1" placeholder="–" oninput="update('rr')" />
+        <span class="mm-unit">mm</span>
+      </div>
+      <div class="worn-pct" id="wpct-rr"></div>
+      <div class="gauge-wrap">
+        <div class="gauge-track"><div class="gauge-fill" id="gauge-rr"></div></div>
+        <div class="gauge-marker"></div>
+        <div class="gauge-marker-label">3 mm</div>
+      </div>
+      <span class="status-badge badge-empty" id="badge-rr">—</span>
+    </div>
+
+  </div>
+
+  <!-- Vehicle summary -->
+  <div class="card">
+    <div class="card-body">
+      <div class="section-label">Vehicle Summary</div>
+      <div class="summary-pills">
+        <div class="sum-pill">
+          <div class="dot dot-green"></div>
+          <span class="pill-label"><span class="pill-count" id="sum-green">–</span>Good</span>
+        </div>
+        <div class="sum-pill">
+          <div class="dot dot-amber"></div>
+          <span class="pill-label"><span class="pill-count" id="sum-amber">–</span>Advisory</span>
+        </div>
+        <div class="sum-pill">
+          <div class="dot dot-red"></div>
+          <span class="pill-label"><span class="pill-count" id="sum-red">–</span>Replace</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Replacement forecast -->
+  <div class="forecast-card">
+    <div class="forecast-card-header">
+      <div class="section-label">Replacement Forecast</div>
+    </div>
+    <div id="forecastBody">
+      <div class="forecast-empty">Enter tread depth above to see replacement estimates.</div>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Good — above 3 mm</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>Advisory — 2–3 mm</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Replace — at or below 2 mm</div>
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()">Reset All</button>
+
+  <script>
+    const NEW_MM         = 8.0;
+    const LEGAL_MM       = 1.6;
+    const SERVICEABLE_MM = 3.0;
+    const RED_MM         = 2.0;
+    const RANGE          = NEW_MM - LEGAL_MM; // 6.4 mm usable
+    const WEAR_PER_MILE  = 1 / 3703;
+
+    const POSITIONS = [
+      { id: 'fl', label: 'Front Left'  },
+      { id: 'fr', label: 'Front Right' },
+      { id: 'rl', label: 'Rear Left'   },
+      { id: 'rr', label: 'Rear Right'  },
+    ];
+
+    function getStatus(mm) {
+      if (mm <= RED_MM)         return 'red';
+      if (mm <= SERVICEABLE_MM) return 'amber';
+      return 'green';
+    }
+
+    function getWornPct(mm) {
+      const clamped = Math.max(LEGAL_MM, Math.min(NEW_MM, mm));
+      return ((NEW_MM - clamped) / RANGE) * 100;
+    }
+
+    function formatEstimate(miles, annual) {
+      if (!annual || annual <= 0) {
+        return Math.round(miles).toLocaleString() + ' miles';
+      }
+      const months = (miles / annual) * 12;
+      if (months < 1)  return 'Under 1 month';
+      if (months < 12) {
+        const m = Math.round(months);
+        return m + ' month' + (m !== 1 ? 's' : '');
+      }
+      const yrs = Math.floor(months / 12);
+      const rem = Math.round(months % 12);
+      return yrs + ' yr' + (yrs !== 1 ? 's' : '') + (rem ? ' ' + rem + ' mo' : '');
+    }
+
+    function urgencyClass(miles) {
+      if (miles < 3703)     return 'danger';
+      if (miles < 3703 * 3) return 'warning';
+      return 'good';
+    }
+
+    function update(pos) {
+      const input = document.getElementById(pos);
+      const val   = parseFloat(input.value);
+      const card  = document.getElementById('card-'  + pos);
+      const gauge = document.getElementById('gauge-' + pos);
+      const wpct  = document.getElementById('wpct-'  + pos);
+      const badge = document.getElementById('badge-' + pos);
+
+      card.classList.remove('status-green', 'status-amber', 'status-red');
+      gauge.classList.remove('green', 'amber', 'red');
+      badge.className = 'status-badge';
+
+      if (isNaN(val) || input.value === '') {
+        gauge.style.width = '0%';
+        wpct.textContent  = '';
+        badge.textContent = '—';
+        badge.classList.add('badge-empty');
+        updateSummary();
+        updateForecast();
+        return;
+      }
+
+      const status  = getStatus(val);
+      const wornPct = getWornPct(val);
+
+      gauge.style.width = Math.min(100, Math.max(1, wornPct)) + '%';
+      gauge.classList.add(status);
+      card.classList.add('status-' + status);
+
+      wpct.textContent  = Math.round(wornPct) + '% worn';
+      badge.textContent = status === 'green' ? 'Good'
+                        : status === 'amber' ? 'Advisory'
+                        : 'Replace Now';
+      badge.classList.add(status === 'green' ? 'badge-good'
+                        : status === 'amber' ? 'badge-advisory'
+                        : 'badge-replace');
+
+      updateSummary();
+      updateForecast();
+    }
+
+    function updateSummary() {
+      let g = 0, a = 0, r = 0, empty = 0;
+      POSITIONS.forEach(({ id }) => {
+        const v = parseFloat(document.getElementById(id).value);
+        if (isNaN(v)) { empty++; return; }
+        const s = getStatus(v);
+        if (s === 'green') g++;
+        else if (s === 'amber') a++;
+        else r++;
+      });
+      const entered = 4 - empty;
+      document.getElementById('sum-green').textContent = entered ? g : '–';
+      document.getElementById('sum-amber').textContent = entered ? a : '–';
+      document.getElementById('sum-red').textContent   = entered ? r : '–';
+    }
+
+    function updateForecast() {
+      const annual = parseFloat(document.getElementById('annualMileage').value) || 0;
+      const body   = document.getElementById('forecastBody');
+
+      const rows = POSITIONS.map(p => ({
+        ...p, v: parseFloat(document.getElementById(p.id).value)
+      })).filter(r => !isNaN(r.v));
+
+      if (!rows.length) {
+        body.innerHTML = '<div class="forecast-empty">Enter tread depth above to see replacement estimates.</div>';
+        return;
+      }
+
+      const colServ  = annual ? 'Serviceable limit &mdash; 3 mm' : 'Serviceable limit &mdash; 3 mm';
+      const colLegal = annual ? 'Legal minimum &mdash; 1.6 mm'   : 'Legal minimum &mdash; 1.6 mm';
+
+      let html = `
+        <table class="forecast-table">
+          <thead>
+            <tr>
+              <th>Tyre</th>
+              <th>${colServ}</th>
+              <th>${colLegal}</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      rows.forEach(({ label, v }) => {
+        const milesToServ  = (v - SERVICEABLE_MM) / WEAR_PER_MILE;
+        const milesToLegal = (v - LEGAL_MM)        / WEAR_PER_MILE;
+
+        let servText, servClass;
+        if (v <= SERVICEABLE_MM) {
+          servText  = 'Limit already reached';
+          servClass = 'exceeded';
+        } else {
+          servText  = formatEstimate(milesToServ, annual);
+          servClass = urgencyClass(milesToServ);
+        }
+
+        let legalText, legalClass;
+        if (v <= LEGAL_MM) {
+          legalText  = 'Illegal &mdash; replace immediately';
+          legalClass = 'exceeded';
+        } else {
+          legalText  = formatEstimate(milesToLegal, annual);
+          legalClass = urgencyClass(milesToLegal);
+        }
+
+        html += `
+          <tr>
+            <td class="tyre-name">${label}</td>
+            <td><span class="fval ${servClass}">${servText}</span></td>
+            <td><span class="fval ${legalClass}">${legalText}</span></td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table>';
+      body.innerHTML = html;
+    }
+
+    function resetAll() {
+      document.getElementById('annualMileage').value = '';
+      POSITIONS.forEach(({ id }) => {
+        document.getElementById(id).value = '';
+        update(id);
+      });
+    }
+  </script>
+
+</body>
+</html>
